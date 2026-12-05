@@ -1,9 +1,8 @@
 import os
 import sys
-import site
 
 from .volume import Volume, Cube
-from .setup.accept_terms import is_colab
+from .setup.accept_terms import is_colab, get_installation_path
 from .paths.utils import update_list
 from .paths.utils import list_files
 from .paths.utils import list_cubes as cubes
@@ -13,11 +12,8 @@ from .paths.utils import is_aws_ec2_instance
 __all__ = ["Volume", "Cube", "list_files", "cubes", "is_aws_ec2_instance"]
 
 def check_agreement():
-    if is_colab():
-        install_path = site.getsitepackages()[0]
-    else:
-        install_path = site.getsitepackages()[-1]
-        
+    install_path = get_installation_path()
+
     agreement_file_path = os.path.join(install_path, 'vesuvius', 'setup', 'agreement.txt')
 
     # Get the name of the currently running script

@@ -1,6 +1,5 @@
 import sys
 import os
-import site
 import argparse
 
 def is_colab():
@@ -9,12 +8,21 @@ def is_colab():
         return True
     except ImportError:
         return False
-    
+
 def get_installation_path():
-    if is_colab():
-        install_path = site.getsitepackages()[0]
-    else:
-        install_path = site.getsitepackages()[-1]
+    # Return the directory that actually contains the installed `vesuvius`
+    # package, derived from this file's own location:
+    #   <install_path>/vesuvius/setup/accept_terms.py
+    #
+    # This replaces the previous site.getsitepackages() heuristic, whose
+    # result depends on the platform/venv layout: on Debian/Ubuntu venvs
+    # getsitepackages() lists dist-packages entries (which may not exist
+    # and never contain the package) and the package actually lives in
+    # site-packages, so the agreement/config files were written to and
+    # read from the wrong directory.
+    setup_dir = os.path.dirname(os.path.abspath(__file__))
+    package_dir = os.path.dirname(setup_dir)
+    install_path = os.path.dirname(package_dir)
     return install_path
 
 def save_agreement():
